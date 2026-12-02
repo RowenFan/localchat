@@ -30,7 +30,7 @@ jobs:
           - os: ubuntu-24.04
             platform: linux
             output: app/build/linux/x64/debug/bundle/
-          - os: macos-15
+          - os: macos-26
             platform: macos
             output: app/build/macos/Build/Products/Debug/LocalChat.app/
     runs-on: ${{ matrix.os }}
@@ -55,6 +55,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: flutter pub get
         working-directory: app
+      - name: Dependencies (cargokit build_tool)
+        run: flutter pub get
+        working-directory: packages/localsend_isolates/rust_builder/cargokit/build_tool
       - name: Build native bridge for tests
         run: cargo build --locked -p rust_lib_localsend_app
       - name: App analysis
@@ -125,7 +128,8 @@ jobs:
           if-no-files-found: error
 
   ios:
-    runs-on: macos-15
+    # A plugin uses NWPath.isUltraConstrained, which needs the Xcode 26 SDK.
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
