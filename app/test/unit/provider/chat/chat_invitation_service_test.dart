@@ -58,4 +58,11 @@ void main() {
       await dir.delete(recursive: true);
     }
   });
+
+  test('an open conversation polls the invitation every 3 s at first, then backs off', () {
+    expect(invitationPollDelay(Duration.zero), const Duration(seconds: 3));
+    expect(invitationPollDelay(const Duration(minutes: 1, seconds: 59)), const Duration(seconds: 3));
+    expect(invitationPollDelay(const Duration(minutes: 2)), const Duration(seconds: 15));
+    expect(invitationPollDelay(const Duration(minutes: 5)), const Duration(seconds: 30));
+  });
 }
