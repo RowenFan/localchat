@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/init.dart';
-import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
 import 'package:localsend_app/pages/tabs/chat_tab.dart';
@@ -123,17 +122,18 @@ class _HomePageState extends State<HomePage> with Refena {
                       selectedIndex: vm.currentTab.index,
                       onDestinationSelected: (index) => vm.changeTab(HomeTab.values[index]),
                       extended: sizingInformation.isDesktop,
-                      backgroundColor: Theme.of(context).cardColorWithElevation,
+                      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
+                      indicatorColor: Theme.of(context).colorScheme.secondaryContainer,
                       leading: sizingInformation.isDesktop
                           ? const Column(
                               children: [
-                                SizedBox(height: 20),
+                                SizedBox(height: 24),
                                 Text(
                                   'LocalChat',
-                                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+                                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
                                   textAlign: TextAlign.center,
                                 ),
-                                SizedBox(height: 20),
+                                SizedBox(height: 24),
                               ],
                             )
                           : null,

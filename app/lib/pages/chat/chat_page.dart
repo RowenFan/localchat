@@ -18,9 +18,11 @@ import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/util/native/channel/android_channel.dart' as android_channel;
 import 'package:localsend_app/util/native/cross_file_converters.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
+import 'package:localsend_app/widget/chat/chat_avatar.dart';
 import 'package:localsend_app/widget/chat/chat_composer.dart';
 import 'package:localsend_app/widget/chat/chat_live_attachment.dart';
 import 'package:localsend_app/widget/chat/chat_message_bubble.dart';
+import 'package:localsend_app/widget/chat/chat_round_button.dart';
 import 'package:localsend_app/widget/chat/peer_address_header.dart';
 import 'package:localsend_app/widget/chat/transfer_notice_banner.dart';
 import 'package:localsend_app/widget/dialogs/chat_invitation_dialog.dart';
@@ -371,28 +373,38 @@ class ChatConversationView extends StatelessWidget {
     } else if (!vm.online) {
       notice = t.chat.offlineHint;
     }
+    final colors = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: PeerAddressHeader(peer: peer, online: vm.online),
-            ),
-            IconButton(tooltip: t.chat.refresh, onPressed: onRefresh, icon: const Icon(Icons.refresh)),
-            IconButton(tooltip: t.chat.details, onPressed: onDetails, icon: const Icon(Icons.more_vert)),
-          ],
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 14, 12),
+          child: Row(
+            children: [
+              ChatAvatar(name: peer.alias, fingerprint: peer.fingerprint, size: 38, ownDevice: peer.isOwnDevice),
+              const SizedBox(width: 12),
+              Expanded(
+                child: PeerAddressHeader(peer: peer, online: vm.online),
+              ),
+              const SizedBox(width: 8),
+              ChatRoundButton(tooltip: t.chat.refresh, onPressed: onRefresh, icon: Icons.refresh),
+              const SizedBox(width: 8),
+              ChatRoundButton(tooltip: t.chat.details, onPressed: onDetails, icon: Icons.more_horiz),
+            ],
+          ),
         ),
-        const Divider(height: 1),
+        Divider(height: 1, color: colors.outlineVariant),
         if (notice != null || vm.invitation != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(color: colors.surfaceContainerHigh, borderRadius: BorderRadius.circular(12)),
             child: Wrap(
               spacing: 12,
-              runSpacing: 6,
+              runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (notice != null) Text(notice),
+                if (notice != null) Text(notice, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
                 if (vm.invitation != null && vm.encryptionEnabled) FilledButton(onPressed: onReview, child: Text(t.chat.reviewInvite)),
                 if (vm.invitation == null &&
                     !vm.allowed &&
@@ -400,7 +412,7 @@ class ChatConversationView extends StatelessWidget {
                     peer.remotePermission != ChatPermission.pending &&
                     vm.encryptionEnabled &&
                     vm.capability == ChatCapabilityKind.chat)
-                  OutlinedButton(onPressed: onInvite, child: Text(t.chat.invite)),
+                  FilledButton(onPressed: onInvite, child: Text(t.chat.invite)),
               ],
             ),
           ),
@@ -409,11 +421,13 @@ class ChatConversationView extends StatelessWidget {
           child: vm.loading
               ? const Center(child: CircularProgressIndicator())
               : vm.messages.isEmpty
-              ? Center(child: Text(t.chat.historyEmpty))
+              ? Center(
+                  child: Text(t.chat.historyEmpty, style: TextStyle(color: colors.onSurfaceVariant)),
+                )
               : ListView.builder(
                   reverse: true,
                   key: ValueKey(peer.fingerprint),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
                   itemCount: vm.messages.length + (vm.hasOlder ? 1 : 0),
                   itemBuilder: (context, index) => index == vm.messages.length
                       ? TextButton(onPressed: onOlder, child: Text(t.chat.older))
@@ -421,6 +435,7 @@ class ChatConversationView extends StatelessWidget {
                           key: ValueKey(vm.messages[index].key),
                           message: vm.messages[index],
                           attachment: vm.messages[index].kind == MessageKind.attachment ? attachmentBuilder?.call(vm.messages[index]) : null,
+                          avatar: ChatAvatar(name: peer.alias, fingerprint: peer.fingerprint, size: 26, ownDevice: peer.isOwnDevice),
                           onRetry: () => onRetry(vm.messages[index]),
                         ),
                 ),

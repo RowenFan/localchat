@@ -78,6 +78,7 @@ ThemeData getTheme(ColorMode colorMode, Color customColor, Brightness brightness
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
     ),
+    cardTheme: colorMode == ColorMode.localsend ? CardThemeData(color: colorScheme.surfaceContainer, elevation: 0) : null,
     fontFamily: fontFamily,
   );
 }
@@ -148,7 +149,7 @@ ColorScheme _determineColorScheme(ColorMode mode, Color customColor, Brightness 
 
   final colorScheme = switch (mode) {
     ColorMode.system => brightness == Brightness.light ? dynamicColors?.light : dynamicColors?.dark,
-    ColorMode.localsend => null,
+    ColorMode.localsend => _localChatColorScheme(brightness),
     ColorMode.oled => (dynamicColors?.dark ?? defaultColorScheme).copyWith(
       surface: Colors.black,
     ),
@@ -160,6 +161,54 @@ ColorScheme _determineColorScheme(ColorMode mode, Color customColor, Brightness 
   };
 
   return colorScheme ?? defaultColorScheme;
+}
+
+/// The default LocalChat palette: neutral greys with one violet accent, so
+/// message bubbles and the selection stand out against quiet surfaces.
+const localChatAccent = Color(0xFF7C6CF2);
+
+ColorScheme _localChatColorScheme(Brightness brightness) {
+  final base = ColorScheme.fromSeed(seedColor: localChatAccent, brightness: brightness, dynamicSchemeVariant: DynamicSchemeVariant.neutral);
+  if (brightness == Brightness.dark) {
+    return base.copyWith(
+      primary: localChatAccent,
+      onPrimary: Colors.white,
+      primaryContainer: const Color(0xFF3B3466),
+      onPrimaryContainer: const Color(0xFFE6E1FF),
+      surface: const Color(0xFF232228),
+      onSurface: const Color(0xFFEDEDF2),
+      onSurfaceVariant: const Color(0xFF9C9AA6),
+      surfaceContainerLowest: const Color(0xFF17161B),
+      surfaceContainerLow: const Color(0xFF1D1C22),
+      surfaceContainer: const Color(0xFF28272D),
+      surfaceContainerHigh: const Color(0xFF2F2E35),
+      surfaceContainerHighest: const Color(0xFF36353C),
+      secondaryContainer: const Color(0xFF34333A),
+      onSecondaryContainer: const Color(0xFFEDEDF2),
+      outline: const Color(0xFF5A5862),
+      outlineVariant: const Color(0xFF34333A),
+      surfaceTint: Colors.transparent,
+    );
+  }
+  return base.copyWith(
+    primary: const Color(0xFF6D5DF6),
+    onPrimary: Colors.white,
+    primaryContainer: const Color(0xFFE9E5FF),
+    onPrimaryContainer: const Color(0xFF2A1F7A),
+    surface: Colors.white,
+    onSurface: const Color(0xFF1C1B21),
+    onSurfaceVariant: const Color(0xFF6E6C78),
+    surfaceContainerLowest: const Color(0xFFF1F1F5),
+    surfaceContainerLow: const Color(0xFFF7F7FA),
+    surfaceContainer: const Color(0xFFF1F1F5),
+    surfaceContainerHigh: const Color(0xFFEBEBF0),
+    surfaceContainerHighest: const Color(0xFFE6E6EC),
+    secondaryContainer: const Color(0xFFE4E3EB),
+    onSecondaryContainer: const Color(0xFF1C1B21),
+    outline: const Color(0xFFB9B7C2),
+    outlineVariant: const Color(0xFFE6E6EC),
+    surfaceTint: Colors.transparent,
+  );
 }
 
 ThemeData _getYaruTheme(Brightness brightness) {

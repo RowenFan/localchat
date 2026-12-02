@@ -13,16 +13,37 @@ class PeerAddressHeader extends StatelessWidget {
   final bool online;
   const PeerAddressHeader({required this.peer, this.online = false, super.key});
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-    child: Column(
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final secondary = text.bodySmall?.copyWith(color: colors.onSurfaceVariant);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(peer.alias, style: Theme.of(context).textTheme.titleLarge, maxLines: 2, overflow: TextOverflow.ellipsis),
-        const SizedBox(height: 4),
-        SelectableText('${formatChatAddress(peer.host, peer.port)} · ${peer.platform ?? '—'}'),
-        Text(online ? t.chat.online : t.chat.offline, style: Theme.of(context).textTheme.bodySmall),
+        Text(
+          peer.alias,
+          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 2),
+        Row(
+          children: [
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: online ? const Color(0xFF5CC97B) : colors.outline),
+            ),
+            const SizedBox(width: 6),
+            Text(online ? t.chat.online : t.chat.offline, style: secondary),
+            const SizedBox(width: 8),
+            Flexible(
+              child: SelectableText('${formatChatAddress(peer.host, peer.port)} · ${peer.platform ?? '—'}', style: secondary, maxLines: 1),
+            ),
+          ],
+        ),
       ],
-    ),
-  );
+    );
+  }
 }
