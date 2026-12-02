@@ -16,6 +16,7 @@ import 'package:localsend_app/util/native/open_folder.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_app/util/native/taskbar_helper.dart';
 import 'package:localsend_app/util/notification_strings.dart';
+import 'package:localsend_app/util/ui/leave_route.dart';
 import 'package:localsend_app/util/ui/nav_bar_padding.dart';
 import 'package:localsend_app/widget/custom_progress_bar.dart';
 import 'package:localsend_app/widget/dialogs/cancel_session_dialog.dart';
@@ -148,7 +149,7 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
 
     if (result && mounted) {
       if (widget.returnToPrevious) {
-        Navigator.of(context).pop();
+        leaveRoute(context);
       } else if (receiveSession != null && ref.read(serverProvider)?.webUpload == true) {
         context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
       } else {
@@ -219,7 +220,7 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
           return;
         }
         if (widget.returnToPrevious) {
-          Navigator.of(context).pop();
+          leaveRoute(context);
         } else if (receiveSession != null && ref.read(serverProvider)?.webUpload == true) {
           context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
         } else {
