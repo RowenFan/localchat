@@ -11,7 +11,8 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('native SQLite commits, deduplicates and recovers after reopen', (tester) async {
     final root = await getTemporaryDirectory();
-    final directory = await Directory('${root.path}/localchat-smoke-${const Uuid().v4()}').create();
+    // Unsandboxed (unsigned CI) builds get ~/Library/Caches/<bundle id>, which may not exist yet.
+    final directory = await Directory('${root.path}/localchat-smoke-${const Uuid().v4()}').create(recursive: true);
     final owner = 'A' * 64, peer = 'B' * 64;
     var repository = await ChatRepository.open('${directory.path}/chat.sqlite3', localFingerprint: owner);
     try {
