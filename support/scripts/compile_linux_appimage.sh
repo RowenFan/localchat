@@ -18,7 +18,9 @@ for size in 32 128 256; do
   cp "assets/img/logo-${size}.png" "$icon_dir/localchat.png"
 done
 cd "$stage_dir"
+APP_VERSION=$(sed -n 's/^    version: \([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$/\1/p' "$repo_root/support/build/appimage/AppImageBuilder_x86_64.yml")
+export APP_VERSION
 appimage-builder --recipe "$repo_root/support/build/appimage/AppImageBuilder_x86_64.yml"
 mkdir -p "$repo_root/app/dist"
-cp LocalChat-*-x86_64.AppImage "$repo_root/app/dist/"
+cp LocalChat-*-x86-64.AppImage "$repo_root/app/dist/"
 printf 'AppImage created in %s/app/dist; staging retained at %s\n' "$repo_root" "$stage_dir"

@@ -3,6 +3,7 @@
 use localsend::http::client::LsHttpClientV2;
 use localsend::http::dto_v2::RegisterDtoV2;
 use localsend::http::server::v2::ServerEventV2;
+use localsend::http::server::web::WebConfig;
 use localsend::http::server::{ServerConfigV2, start_with_port, start_with_port_fallback};
 use localsend::http::state::ClientInfo;
 use localsend::model::discovery::ProtocolType;
@@ -37,7 +38,7 @@ async fn occupied_preferred_port_falls_back_and_retains_events_and_shutdown() {
             verify_checksums: true,
             event_tx,
         }),
-        None,
+        WebConfig::default(),
         stop_rx,
     )
     .await
@@ -90,7 +91,7 @@ async fn strict_start_still_reports_address_in_use() {
         info(),
         None,
         None,
-        None,
+        WebConfig::default(),
         stop_rx,
     )
     .await
@@ -105,7 +106,7 @@ async fn strict_start_still_reports_address_in_use() {
 #[tokio::test]
 async fn zero_port_is_allocated_and_keeps_the_original_stop_channel() {
     let (stop_tx, stop_rx) = oneshot::channel();
-    let server = start_with_port_fallback(0, None, info(), None, None, None, stop_rx)
+    let server = start_with_port_fallback(0, None, info(), None, None, WebConfig::default(), stop_rx)
         .await
         .unwrap();
     assert_ne!(server.port(), 0);
@@ -129,7 +130,7 @@ async fn multicast_stays_on_53317_and_advertises_fallback_http_port() {
         Err(error) => panic!("cannot reserve preferred port: {error}"),
     };
     let (stop_http, stop_rx) = oneshot::channel();
-    let server = start_with_port_fallback(53317, None, info(), None, None, None, stop_rx)
+    let server = start_with_port_fallback(53317, None, info(), None, None, WebConfig::default(), stop_rx)
         .await
         .unwrap();
     assert_ne!(server.port(), 53317);

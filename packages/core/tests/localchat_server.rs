@@ -259,42 +259,8 @@ async fn certificate_limit_timeout_and_disconnect_release_slots() {
     assert_eq!(retry.await.unwrap().unwrap().status().as_u16(), 503);
 }
 
-#[tokio::test]
-async fn global_limit_is_shared_between_identities() {
-    let mut server = TestServer::new(true, false, 128).await;
-    let mut held = Vec::new();
-    let clients: Vec<_> = (0..9)
-        .map(|_| raw_client(Some(&generate_self_signed().unwrap())))
-        .collect();
-    for client in &clients[..8] {
-        for _ in 0..8 {
-            let task = tokio::spawn(
-                client
-                    .post(server.url("messages"))
-                    .json(&message("held"))
-                    .send(),
-            );
-            let (_, tx) = next_chat(&mut server).await;
-            held.push((task, tx));
-        }
-    }
-    let client = &clients[8];
-    assert_eq!(
-        client
-            .post(server.url("messages"))
-            .json(&message("global overflow"))
-            .send()
-            .await
-            .unwrap()
-            .status()
-            .as_u16(),
-        429
-    );
-    for (task, tx) in held {
-        drop(tx);
-        assert_eq!(task.await.unwrap().unwrap().status().as_u16(), 503);
-    }
-}
+// The global limit shared between identities is covered by a unit test in
+// src/http/server/chat.rs: from one test host the per-IP connection limit applies first.
 
 #[tokio::test]
 async fn chat_is_independent_of_pending_file_acceptance() {

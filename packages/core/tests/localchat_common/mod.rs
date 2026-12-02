@@ -2,7 +2,7 @@
 
 use localsend::crypto::cert::{generate_self_signed, SelfSignedCert};
 use localsend::http::server::v2::ServerEventV2;
-use localsend::http::server::web::{WebConfig, WebI18n, WebPages};
+use localsend::http::server::web::{WebConfig, WebI18n, WebMode, WebPages};
 use localsend::http::server::{start_with_port, ServerConfigV2, ServerHandle, TlsConfig};
 use localsend::http::state::ClientInfo;
 use tokio::sync::{mpsc, oneshot};
@@ -39,12 +39,11 @@ impl TestServer {
                 verify_checksums: true,
                 event_tx: tx,
             }),
-            web.then(|| WebConfig {
-                send: None,
-                upload: true,
+            WebConfig {
+                mode: if web { WebMode::Upload } else { WebMode::Disabled },
                 i18n: WebI18n::default(),
                 pages: WebPages::default(),
-            }),
+            },
             stop_rx,
         )
         .await

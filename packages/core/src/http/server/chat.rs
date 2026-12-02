@@ -187,3 +187,30 @@ pub(crate) async fn handle(
         )),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn overloaded(result: Result<Permit<'_>, AppError>) -> bool {
+        matches!(result, Err(AppError::Message(StatusCode::TOO_MANY_REQUESTS, _)))
+    }
+
+    /// Over the network the transport limits (64 connections, 8 per IP) are
+    /// hit first, so the shared chat limit is checked here directly: one
+    /// identity cannot hold more than 8 slots, all identities not more than 64.
+    #[test]
+    fn chat_slots_are_limited_per_identity_and_in_total() {
+        let state = ChatState::default();
+        let mut held = Vec::new();
+        for peer in 0..8 {
+            for _ in 0..8 {
+                held.push(state.acquire(format!("PEER{peer}")).unwrap());
+            }
+        }
+        assert!(overloaded(state.acquire("PEER0".into())), "per-identity limit");
+        assert!(overloaded(state.acquire("PEER8".into())), "global limit shared between identities");
+        held.pop();
+        assert!(state.acquire("PEER8".into()).is_ok(), "a released slot is available again");
+    }
+}

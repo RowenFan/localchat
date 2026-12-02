@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/provider/animation_provider.dart';
 import 'package:localsend_app/provider/chat/chat_runtime_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/provider/window_dimensions_provider.dart';
+import 'package:localsend_app/util/native/exit_helper.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_app/util/native/tray_helper.dart';
 import 'package:logging/logging.dart';
@@ -104,7 +104,7 @@ class _WindowWatcherState extends State<WindowWatcher> with WindowListener, Refe
       } else {
         await ref.read(chatRuntimeProvider).close();
         await destroyTray();
-        exit(0);
+        await exitApp();
       }
     } catch (e) {
       _logger.warning('Failed to close window', e);

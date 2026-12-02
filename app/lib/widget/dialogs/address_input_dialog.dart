@@ -18,7 +18,20 @@ import 'package:localsend_isolates/util/rust.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:routerino/routerino.dart';
 
-/// A dialog to input an address.
+enum _InputMode {
+  hashtag,
+  ip
+  ;
+
+  String get label {
+    return switch (this) {
+      _InputMode.hashtag => t.dialogs.addressInput.hashtag,
+      _InputMode.ip => t.dialogs.addressInput.ip,
+    };
+  }
+}
+
+/// A dialog to input an hash or address.
 /// Pops the dialog with the device if found.
 class AddressInputDialog extends StatefulWidget {
   const AddressInputDialog();
@@ -28,21 +41,31 @@ class AddressInputDialog extends StatefulWidget {
 }
 
 class _AddressInputDialogState extends State<AddressInputDialog> with Refena {
+  final _selected = List.generate(_InputMode.values.length, (index) => index == 0);
+  _InputMode _mode = _InputMode.hashtag;
   String _input = '';
   bool _fetching = false;
   String? _error;
 
-  Future<void> _submit(int port, [String? candidate]) async {
+  Future<void> _submit(List<String> localIps, int port, [String? candidate]) async {
     if (_fetching) return;
-    final LanEndpoint endpoint;
-    try {
-      endpoint = LanEndpoint.parse(candidate ?? _input, defaultPort: port);
-    } on FormatException catch (e) {
-      setState(() => _error = e.message);
-      return;
+    final List<String> candidates;
+    final String input = _input.trim();
+    if (candidate != null || _mode == _InputMode.ip) {
+      // An address may carry the peer's actual port (LocalChat falls back to a
+      // free port) and a scoped IPv6 host such as [fe80::1%7]:53317.
+      final LanEndpoint endpoint;
+      try {
+        endpoint = LanEndpoint.parse(candidate ?? input, defaultPort: port);
+      } on FormatException catch (e) {
+        setState(() => _error = e.message);
+        return;
+      }
+      candidates = [endpoint.host];
+      port = endpoint.port;
+    } else {
+      candidates = localIps.map((ip) => '${ip.ipPrefix}.$input').toList();
     }
-    final candidates = [endpoint.host];
-    port = endpoint.port;
 
     setState(() {
       _fetching = true;
@@ -117,45 +140,91 @@ class _AddressInputDialogState extends State<AddressInputDialog> with Refena {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          ToggleButtons(
+            isSelected: _selected,
+            onPressed: (int index) {
+              setState(() {
+                for (int i = 0; i < _selected.length; i++) {
+                  _selected[i] = i == index;
+                }
+                _mode = _InputMode.values[index];
+              });
+            },
+            borderRadius: BorderRadius.circular(10),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            constraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+            children: _InputMode.values.map((mode) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                child: Text(mode.label),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 15),
           TextFormField(
+            key: ValueKey('input-$_mode'),
             autofocus: true,
             enabled: !_fetching,
+            keyboardType: _mode == _InputMode.hashtag ? TextInputType.number : TextInputType.text,
             decoration: InputDecoration(
-              prefixText: 'IP: ',
-              hintText: '192.168.1.8:53317 / [fe80::1%7]:53317',
+              prefixText: _mode == _InputMode.hashtag ? '# ' : 'IP: ',
+              hintText: _mode == _InputMode.ip ? '192.168.1.8:53317 / [fe80::1%7]:53317' : null,
             ),
             onChanged: (s) {
               setState(() => _input = s);
             },
-            onFieldSubmitted: (s) async => _submit(settings.port),
+            onFieldSubmitted: (s) async => _submit(localIps, settings.port),
           ),
           const SizedBox(height: 10),
-          if (lastDevices.isEmpty)
+          if (_mode == _InputMode.hashtag) ...[
             Text(
-              '${t.general.example}: ${localIps.firstOrNull?.ipPrefix ?? '192.168.2'}.123',
+              '${t.general.example}: 123',
               style: const TextStyle(color: Colors.grey),
-            )
-          else
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: t.dialogs.addressInput.recentlyUsed),
-                  ...lastDevices
-                      .mapIndexed((index, device) {
-                        return [
-                          if (index != 0) const TextSpan(text: ', '),
-                          TextSpan(
-                            text: LanEndpoint(device.ip ?? '', device.port).address,
-                            style: TextStyle(color: Theme.of(context).colorScheme.primary),
-                            recognizer: TapGestureRecognizer()
-                              ..onTap = () async => _submit(device.port, LanEndpoint(device.ip ?? '', device.port).address),
-                          ),
-                        ];
-                      })
-                      .expand((e) => e),
-                ],
-              ),
             ),
+            if (localIps.length <= 1)
+              Text(
+                '${t.dialogs.addressInput.ip}: ${localIps.firstOrNull?.ipPrefix ?? '192.168.2'}.$_input',
+                style: const TextStyle(color: Colors.grey),
+              )
+            else ...[
+              Text(
+                '${t.dialogs.addressInput.ip}:',
+                style: const TextStyle(color: Colors.grey),
+              ),
+              for (final ip in localIps)
+                Text(
+                  '- ${ip.ipPrefix}.$_input',
+                  style: const TextStyle(color: Colors.grey),
+                ),
+            ],
+          ] else ...[
+            if (lastDevices.isEmpty)
+              Text(
+                '${t.general.example}: ${localIps.firstOrNull?.ipPrefix ?? '192.168.2'}.123',
+                style: const TextStyle(color: Colors.grey),
+              )
+            else
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: t.dialogs.addressInput.recentlyUsed),
+                    ...lastDevices
+                        .mapIndexed((index, device) {
+                          return [
+                            if (index != 0) const TextSpan(text: ', '),
+                            TextSpan(
+                              text: LanEndpoint(device.ip ?? '', device.port).address,
+                              style: TextStyle(color: Theme.of(context).colorScheme.primary),
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () async => _submit(localIps, device.port, LanEndpoint(device.ip ?? '', device.port).address),
+                            ),
+                          ];
+                        })
+                        .expand((e) => e),
+                  ],
+                ),
+              ),
+          ],
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 10),
@@ -188,7 +257,7 @@ class _AddressInputDialogState extends State<AddressInputDialog> with Refena {
           child: Text(t.general.cancel),
         ),
         FilledButton(
-          onPressed: _fetching ? null : () async => _submit(settings.port),
+          onPressed: _fetching ? null : () async => _submit(localIps, settings.port),
           child: Text(t.general.confirm),
         ),
       ],

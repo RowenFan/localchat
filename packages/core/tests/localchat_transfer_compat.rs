@@ -9,7 +9,11 @@ use serde_json::{json, Value};
 use std::time::Duration;
 
 fn offer() -> Value {
-    json!({"info":{"alias":"sender","version":"2.2","port":53317,"protocol":"https","fingerprint":"spoofed"},
+    offer_from("spoofed")
+}
+/// A sender with a client certificate must claim that certificate's fingerprint.
+fn offer_from(fingerprint: &str) -> Value {
+    json!({"info":{"alias":"sender","version":"2.2","port":53317,"protocol":"https","fingerprint":fingerprint},
         "files":{"wire-file":{"id":"wire-file","fileName":"fixture.txt","size":4,"fileType":"text/plain"}},
         "localchat":{"messageId":uuid::Uuid::new_v4().to_string(),"transferId":uuid::Uuid::new_v4().to_string(),
         "attachments":{"wire-file":uuid::Uuid::new_v4().to_string()}}})
@@ -38,10 +42,10 @@ async fn invalid_file_mapping_and_missing_tls_fail_before_claiming_the_slot() {
     let mut server = TestServer::new(true, true, 16).await;
     let identity = generate_self_signed().unwrap();
     let client = raw_client(Some(&identity));
-    let mut bad = offer();
+    let mut bad = offer_from(&identity.fingerprint);
     bad["localchat"]["attachments"] = json!({"unknown":uuid::Uuid::new_v4().to_string()});
     assert_eq!(client.post(url(&server, "prepare-upload")).json(&bad).send().await.unwrap().status(), 400);
-    let mut mismatch = offer();
+    let mut mismatch = offer_from(&identity.fingerprint);
     mismatch["files"]["wire-file"]["id"] = json!("different");
     assert_eq!(client.post(url(&server, "prepare-upload")).json(&mismatch).send().await.unwrap().status(), 400);
     assert_eq!(raw_client(None).post(url(&server, "prepare-upload")).json(&offer()).send().await.unwrap().status(), 403);
@@ -57,10 +61,10 @@ async fn extension_is_bound_to_tls_identity_for_prepare_upload_and_cancel() {
     let b = generate_self_signed().unwrap();
     let client_a = raw_client(Some(&a));
     let client_b = raw_client(Some(&b));
-    let request = tokio::spawn(client_a.post(url(&server, "prepare-upload")).json(&offer()).send());
+    let request = tokio::spawn(client_a.post(url(&server, "prepare-upload")).json(&offer_from(&a.fingerprint)).send());
     let event = tokio::time::timeout(Duration::from_secs(3), server.events.recv()).await.unwrap().unwrap();
-    let ServerEventV2::PrepareUpload { cert_fingerprint, localchat, decision_tx, .. } = event else { panic!("prepare expected") };
-    assert_eq!(cert_fingerprint.as_deref(), Some(a.fingerprint.as_str()));
+    let ServerEventV2::PrepareUpload { sender_fingerprint, localchat, decision_tx, .. } = event else { panic!("prepare expected") };
+    assert_eq!(sender_fingerprint.as_deref(), Some(a.fingerprint.as_str()));
     assert!(localchat.is_some());
     // Same IP, different certificate must not cancel an invitation still awaiting acceptance.
     assert_eq!(client_b.post(url(&server, "cancel")).send().await.unwrap().status(), 403);

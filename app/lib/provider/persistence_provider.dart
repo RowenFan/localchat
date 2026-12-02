@@ -54,6 +54,7 @@ const _windowOffsetY = 'ls_window_offset_y';
 const _windowWidth = 'ls_window_width';
 const _windowHeight = 'ls_window_height';
 const _saveWindowPlacement = 'ls_save_window_placement';
+const _alwaysOnTop = 'ls_always_on_top';
 
 // Settings
 const _showToken = 'ls_show_token';
@@ -109,14 +110,18 @@ class PersistenceService {
         : SharedPreferencesFile(filePath: settingsPath);
 
     final bool isFirstAppStart;
-    final existingVersion = (await SharedPreferencesStorePlatform.instance.getAll())['flutter.$_version'] as int?;
+    final existingPrefs = await SharedPreferencesStorePlatform.instance.getAll();
+    final existingVersion = existingPrefs['flutter.$_version'] as int?;
     _logger.info('Existing version: $existingVersion');
-    if (existingVersion == null) {
-      isFirstAppStart = true;
+    // LocalChat never reads another application's settings store, so only an
+    // unversioned profile of its own needs care: keys mean it is not a first start.
+    isFirstAppStart = existingVersion == null && !existingPrefs.keys.any((key) => key.startsWith('flutter.ls_'));
+    if (isFirstAppStart) {
       await SharedPreferencesStorePlatform.instance.setValue('Int', 'flutter.$_version', _latestVersion);
     } else {
-      isFirstAppStart = false;
-      final fromVersion = existingVersion;
+      // Unversioned profiles in the current store may already contain string modes.
+      // Only apply the repair migration; older migrations would replace those modes.
+      final fromVersion = existingVersion ?? 3;
       if (fromVersion < _latestVersion) {
         await _runMigrations(fromVersion);
       }
@@ -364,7 +369,7 @@ class PersistenceService {
   }
 
   bool getCreateChecksums() {
-    return _prefs.getBool(_createChecksums) ?? true;
+    return _prefs.getBool(_createChecksums) ?? false;
   }
 
   Future<void> setCreateChecksums(bool createChecksums) async {
@@ -525,6 +530,14 @@ class PersistenceService {
   bool getSaveWindowPlacement() {
     if (!checkPlatformIsNotWaylandDesktop()) return false;
     return _prefs.getBool(_saveWindowPlacement) ?? true;
+  }
+
+  Future<void> setAlwaysOnTop(bool alwaysOnTop) async {
+    await _prefs.setBool(_alwaysOnTop, alwaysOnTop);
+  }
+
+  bool getAlwaysOnTop() {
+    return _prefs.getBool(_alwaysOnTop) ?? false;
   }
 
   Future<void> setEnableAnimations(bool enableAnimations) async {
