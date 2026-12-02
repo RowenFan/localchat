@@ -60,4 +60,21 @@ void main() {
     await pending;
     expect(replies.single, wire.ChatReply.rejected(wire.ChatErrorCode.unavailable));
   });
+  test('a newly stored text is announced once, after its ACK; a duplicate is not', () async {
+    final announced = <(String, String)>[];
+    final replies = <wire.ChatReply>[];
+    for (final duplicate in [false, true]) {
+      final repository = DeferredRepository();
+      final controller = ChatController(
+        repository,
+        respond: (_, reply) async => replies.add(reply),
+        onNewText: (peer, text) => announced.add((peer, text)),
+      );
+      final pending = controller.onRequest(request());
+      repository.commit.complete(IncomingCommit(key: const MessageKey('verified', 'message'), duplicate: duplicate));
+      await pending;
+    }
+    expect(replies, everyElement(isA<wire.ChatReply_Stored>()));
+    expect(announced, [('verified', 'hello')]);
+  });
 }

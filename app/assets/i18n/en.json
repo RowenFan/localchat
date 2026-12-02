@@ -17,7 +17,7 @@
     "empty": "Start a conversation with a nearby device.", "choose": "Choose a conversation", "offline": "Offline · last known address",
     "online": "Discovered on LAN", "unknownAddress": "Address unavailable", "ownDevice": "My device", "allDevices": "All devices",
     "localAddresses": "This device · LAN addresses", "refresh": "Refresh", "connect": "Connect by IP", "noDevices": "No nearby devices yet. Open LocalChat on another device on the same network.",
-    "placeholder": "Message · Enter for a new line", "send": "Send", "tooLarge": "Message exceeds 32 KiB (UTF-8).", "saveFailed": "Could not save. Your draft is still here.",
+    "placeholder": "Message ({shortcut} to send)", "sendShortcutMac": "⌘ Enter", "sendShortcut": "Ctrl+Enter", "openChat": "Open chat", "send": "Send", "tooLarge": "Message exceeds 32 KiB (UTF-8).", "saveFailed": "Could not save. Your draft is still here.",
     "loadFailed": "Could not load local history. Retry without deleting your data.", "retry": "Retry", "older": "Load earlier messages",
     "queued": "Queued", "sending": "Sending", "delivered": "Delivered", "unconfirmed": "Unconfirmed", "failed": "Failed", "rejected": "Rejected",
     "receiptHint": "Delivered means saved on the other device, not read.", "offlineHint": "The device may be offline. Messages stay queued until it is discovered again.",

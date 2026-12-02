@@ -17,7 +17,7 @@
     "empty": "选择附近设备，开始聊天。", "choose": "选择一个会话", "offline": "离线 · 上次地址",
     "online": "已在局域网发现", "unknownAddress": "暂无地址", "ownDevice": "我的设备", "allDevices": "全部设备",
     "localAddresses": "本机 · 局域网地址", "refresh": "刷新", "connect": "通过 IP 连接", "noDevices": "暂未发现附近设备。请在同一局域网的另一台设备上打开 LocalChat。",
-    "placeholder": "输入消息 · 回车换行", "send": "发送", "tooLarge": "消息超过 32 KiB（UTF-8）。", "saveFailed": "保存失败，草稿已保留。",
+    "placeholder": "输入消息（{shortcut}发送）", "sendShortcutMac": "⌘+回车", "sendShortcut": "Ctrl+回车", "openChat": "打开会话", "send": "发送", "tooLarge": "消息超过 32 KiB（UTF-8）。", "saveFailed": "保存失败，草稿已保留。",
     "loadFailed": "无法读取本地历史，请重试，不要删除数据。", "retry": "重试", "older": "加载更早消息",
     "queued": "待发送", "sending": "发送中", "delivered": "已送达", "unconfirmed": "未确认", "failed": "失败", "rejected": "已拒绝",
     "receiptHint": "已送达表示对方设备已保存，不代表已读。", "offlineHint": "对方可能已离线，消息会保留，重新发现设备后再发送。",

@@ -25,6 +25,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_displaymode: 0.7.0
+  flutter_local_notifications: 22.3.3 # 23.x needs Flutter 3.44
   flutter_localizations:
     sdk: flutter
   freezed_annotation: 3.1.0

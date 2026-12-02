@@ -163,7 +163,13 @@ class Translations$chat$zh_CN extends Translations$chat$en {
   @override
   String get noDevices => '暂未发现附近设备。请在同一局域网的另一台设备上打开 LocalChat。';
   @override
-  String get placeholder => '输入消息 · 回车换行';
+  String placeholder({required Object shortcut}) => '输入消息（${shortcut}发送）';
+  @override
+  String get sendShortcutMac => '⌘+回车';
+  @override
+  String get sendShortcut => 'Ctrl+回车';
+  @override
+  String get openChat => '打开会话';
   @override
   String get send => '发送';
   @override

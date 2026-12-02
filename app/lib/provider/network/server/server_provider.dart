@@ -5,6 +5,7 @@ import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/cross_file.dart';
 import 'package:localsend_app/model/state/server/server_state.dart';
 import 'package:localsend_app/model/state/server/web_share_state.dart';
+import 'package:localsend_app/provider/chat/chat_notification_service.dart';
 import 'package:localsend_app/provider/chat/chat_repository_provider.dart';
 import 'package:localsend_app/provider/localchat_instance_provider.dart';
 import 'package:localsend_app/provider/network/server/controller/chat_controller.dart';
@@ -79,6 +80,7 @@ class ServerService extends Notifier<ServerState?> {
     respond: (requestId, reply) async {
       await ref.redux(parentIsolateProvider).dispatchAsync(IsolateHttpServerChatResponseAction(requestId: requestId, reply: reply));
     },
+    onNewText: (peer, text) => unawaited(ref.read(chatNotificationProvider).newText(peer, text)),
   );
   late final _sendController = SendController(_serverUtils);
 

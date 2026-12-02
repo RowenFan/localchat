@@ -168,8 +168,17 @@ class Translations$chat$en {
   /// en: 'No nearby devices yet. Open LocalChat on another device on the same network.'
   String get noDevices => 'No nearby devices yet. Open LocalChat on another device on the same network.';
 
-  /// en: 'Message · Enter for a new line'
-  String get placeholder => 'Message · Enter for a new line';
+  /// en: 'Message ({shortcut} to send)'
+  String placeholder({required Object shortcut}) => 'Message (${shortcut} to send)';
+
+  /// en: '⌘ Enter'
+  String get sendShortcutMac => '⌘ Enter';
+
+  /// en: 'Ctrl+Enter'
+  String get sendShortcut => 'Ctrl+Enter';
+
+  /// en: 'Open chat'
+  String get openChat => 'Open chat';
 
   /// en: 'Send'
   String get send => 'Send';
