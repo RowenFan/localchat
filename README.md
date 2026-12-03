@@ -9,7 +9,7 @@ LocalChat 是从 [LocalSend](https://github.com/localsend/localsend) v1.18.2 派
 - 使用证书身份及双向许可建立聊天关系，支持自己的设备和不同的人。
 - 文字先保存后确认，离线保留历史及待发消息；“已送达”不代表“已读”。
 - 在会话中发送文件，保留接受/拒绝和原有保存路径处理，逐文件显示结果。
-- 支持的代码目标为 Windows、macOS、Linux、Android、iOS。**目前仅 Windows 完成构建与部分真实运行验证，其他平台未验证。**
+- 支持的代码目标为 Windows、macOS、Linux、Android、iOS。**Windows、macOS 完成构建与部分真实运行验证，Android 完成实机文字和文件互发；Linux、iOS 未验证。**
 
 第一版只做一对一；不包含群聊、跨网中继、文件断点续传或手机锁屏持续收消息保证。
 聊天需要 HTTPS；原版 LocalSend 设备继续使用“附近”中的文件传输功能。

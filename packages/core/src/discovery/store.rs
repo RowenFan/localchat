@@ -146,6 +146,16 @@ impl DeviceChannel {
         }
     }
 
+    /// Whether two channels reach the same server, i.e. the same port and
+    /// protocol, possibly over different addresses.
+    fn same_server(&self, other: &DeviceChannel) -> bool {
+        match (self, other) {
+            (DeviceChannel::Http(own), DeviceChannel::Http(other)) => {
+                own.port == other.port && own.protocol == other.protocol
+            }
+        }
+    }
+
     /// Whether the channel dials an IPv6 address.
     fn is_ipv6(&self) -> bool {
         match self {
@@ -207,6 +217,14 @@ impl DeviceStore {
                 known
                     .channels
                     .retain(|channel, _| !channel.same_endpoint(&device.channel));
+                // A device runs one HTTP server. A confirmation on another
+                // port (the server restarted on a fallback port) means the
+                // other addresses still name the old one until re-confirmed.
+                for (channel, status) in known.channels.iter_mut() {
+                    if !channel.same_server(&device.channel) {
+                        *status = ChannelStatus::NotReachable;
+                    }
+                }
                 known
                     .channels
                     .insert(device.channel.clone(), ChannelStatus::Available);
@@ -409,6 +427,45 @@ mod tests {
             "192.168.0.10",
             "the latest confirmation must win among equals"
         );
+    }
+
+    #[test]
+    fn test_confirmation_on_a_new_port_demotes_channels_of_the_old_port() {
+        let store = DeviceStore::new();
+
+        store.upsert(device("a", "fe80::1%3"), SystemTime::now());
+        store.upsert(device("a", "192.168.0.10"), SystemTime::now());
+
+        // The device restarted its server on another port and was confirmed
+        // over IPv4 first: the IPv6 channel still names the dead port.
+        let mut restarted = device("a", "192.168.0.10");
+        match &mut restarted.channel {
+            DeviceChannel::Http(http) => http.port = 54000,
+        }
+        store.upsert(restarted, SystemTime::now());
+
+        let known = store.by_fingerprint("a").unwrap();
+        let best = known.get_best_channel().unwrap().http().unwrap();
+        assert_eq!(
+            (best.host.as_str(), best.port),
+            ("192.168.0.10", 54000),
+            "a channel on the server's previous port must not outrank the current port"
+        );
+        assert_eq!(
+            known.channels.get(&device("a", "fe80::1%3").channel),
+            Some(&ChannelStatus::NotReachable),
+            "the old-port channel is kept, but demoted until it is confirmed again"
+        );
+
+        // Confirming the IPv6 address on the new port makes it preferred again.
+        let mut ipv6 = device("a", "fe80::1%3");
+        match &mut ipv6.channel {
+            DeviceChannel::Http(http) => http.port = 54000,
+        }
+        store.upsert(ipv6, SystemTime::now());
+        let known = store.by_fingerprint("a").unwrap();
+        let best = known.get_best_channel().unwrap().http().unwrap();
+        assert_eq!((best.host.as_str(), best.port), ("fe80::1%3", 54000));
     }
 
     #[test]

@@ -42,6 +42,17 @@ void main() {
     receivedAtMs: 100,
   );
 
+  test('conversation list carries the newest message for its preview', () async {
+    await allow();
+    expect((await repository.listConversations()).single.lastText, isNull, reason: 'no messages yet');
+    await incoming(id(), text: 'first');
+    await repository.enqueueText(peerFingerprint: peer, messageId: id(), text: '最新一条', sentAtMs: 2);
+    final conversation = (await repository.listConversations()).single;
+    expect(conversation.lastText, '最新一条');
+    expect(conversation.lastKind, MessageKind.text);
+    expect(conversation.lastDirection, MessageDirection.outgoing);
+  });
+
   test('commits once, rejects conflicting body/timestamp, survives reopening', () async {
     await allow();
     final messageId = id();

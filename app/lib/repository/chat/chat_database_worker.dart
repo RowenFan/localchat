@@ -136,6 +136,15 @@ class _Worker {
     peerFingerprint: r['peer_fingerprint'] as String,
     lastActivity: r['last_activity'] as int,
     unreadCount: r['unread_count'] as int,
+    lastText: r['last_text'] as String?,
+    lastKind: switch (r['last_kind']) {
+      final String kind => MessageKind.values.asNameMap()[kind],
+      _ => null,
+    },
+    lastDirection: switch (r['last_direction']) {
+      final String direction => MessageDirection.values.asNameMap()[direction],
+      _ => null,
+    },
   );
   ChatMessage readMessage(Row r) => ChatMessage(
     key: MessageKey(r['sender_fingerprint'] as String, r['message_id'] as String),
@@ -564,7 +573,15 @@ class _Worker {
       case 'ensureConversation':
         return readConversation(db.select('SELECT * FROM conversations WHERE id=?', [conversation(a[0] as String)]).single);
       case 'listConversations':
-        return db.select('SELECT * FROM conversations ORDER BY last_sequence DESC,last_activity DESC,id').map(readConversation).toList();
+        // last_sequence is the newest message's primary key, so the preview is a direct lookup.
+        return db
+            .select(
+              'SELECT c.*,m.text AS last_text,m.kind AS last_kind,m.direction AS last_direction FROM conversations c '
+              'LEFT JOIN messages m ON m.local_sequence=c.last_sequence AND m.conversation_id=c.id '
+              'ORDER BY c.last_sequence DESC,c.last_activity DESC,c.id',
+            )
+            .map(readConversation)
+            .toList();
       case 'listMessages':
         final limit = a[2] as int;
         if (limit < 1 || limit > 200) throw const ChatStorageException('invalid_limit');

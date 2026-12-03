@@ -15,6 +15,7 @@ import 'package:localsend_app/util/device_type_ext.dart';
 import 'package:localsend_app/util/favorites.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_app/util/native/taskbar_helper.dart';
+import 'package:localsend_app/util/ui/leave_route.dart';
 import 'package:localsend_app/util/ui/snackbar.dart';
 import 'package:localsend_app/widget/device_bage.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
@@ -54,7 +55,7 @@ class ReceivePageVm {
 
   void dismiss(BuildContext context) {
     if (returnToPrevious) {
-      Navigator.of(context).pop();
+      leaveRoute(context);
     } else {
       context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
     }
