@@ -22,6 +22,16 @@ final chatInvitationProvider = Provider(
   ),
 );
 
+/// How long to wait before asking the other device again about an invitation
+/// that is still pending, given how long this conversation has been polling.
+/// The other person usually answers within a minute while both screens are
+/// open, so the first two minutes are polled closely, then less often.
+Duration invitationPollDelay(Duration polling) {
+  if (polling < const Duration(minutes: 2)) return const Duration(seconds: 3);
+  if (polling < const Duration(minutes: 5)) return const Duration(seconds: 15);
+  return const Duration(seconds: 30);
+}
+
 class ChatInvitationService {
   final ChatRepository repository;
   final ChatTransport transport;
@@ -32,7 +42,7 @@ class ChatInvitationService {
   bool _disposed = false;
   bool _polling = false;
   int _generation = 0;
-  int _step = 0;
+  DateTime _pollingSince = DateTime.now();
   Timer? _timer;
   final _posted = <String>{};
   ChatInvitationService({required this.repository, required this.transport, required this.outbox, required this.resolvePeer});
@@ -49,7 +59,7 @@ class ChatInvitationService {
   void setActivePeer(String? fingerprint) {
     _activePeer = fingerprint;
     _generation++;
-    _step = 0;
+    _pollingSince = DateTime.now();
     _timer?.cancel();
     _schedule(Duration.zero);
   }
@@ -57,6 +67,7 @@ class ChatInvitationService {
   void setForeground(bool value) {
     _foreground = value;
     _generation++;
+    _pollingSince = DateTime.now();
     _timer?.cancel();
     if (value) _schedule(Duration.zero);
   }
@@ -108,9 +119,7 @@ class ChatInvitationService {
     } finally {
       _polling = false;
       if (generation == _generation) {
-        const delays = [2, 5, 15, 30];
-        _schedule(Duration(seconds: delays[_step.clamp(0, 3)]));
-        if (_step < 3) _step++;
+        _schedule(invitationPollDelay(DateTime.now().difference(_pollingSince)));
       } else {
         _schedule(Duration.zero);
       }

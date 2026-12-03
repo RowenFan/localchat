@@ -123,13 +123,21 @@ class ChatRuntime {
   Future<void> resume() async {
     if (_closed) return;
     final generation = ++_lifecycle;
+    if (checkPlatformIsDesktop()) {
+      // A desktop window reports "resumed" every time it regains focus. Its
+      // sockets survive losing focus and the outbox was never paused, so keep
+      // the known devices (stale ones still expire) and only refresh presence.
+      ref.read(chatOutboxProvider).setForeground(true);
+      ref.read(chatInvitationProvider).setForeground(true);
+      _startPresenceRefresh();
+      unawaited(_refreshPresence());
+      return;
+    }
     ref.read(chatOutboxProvider).setForeground(false);
     try {
       ref.redux(nearbyDevicesProvider).dispatch(ClearFoundDevicesAction());
-      if (!checkPlatformIsDesktop()) {
-        await ref.notifier(serverProvider).ensureRunning();
-        ref.redux(parentIsolateProvider).dispatch(IsolateDiscoveryRestartAction());
-      }
+      await ref.notifier(serverProvider).ensureRunning();
+      ref.redux(parentIsolateProvider).dispatch(IsolateDiscoveryRestartAction());
       if (generation != _lifecycle || _closed) return;
       ref.read(chatOutboxProvider).setForeground(true);
       ref.read(chatInvitationProvider).setForeground(true);

@@ -17,7 +17,7 @@
     "empty": "Start a conversation with a nearby device.", "choose": "Choose a conversation", "offline": "Offline · last known address",
     "online": "Discovered on LAN", "unknownAddress": "Address unavailable", "ownDevice": "My device", "allDevices": "All devices",
     "localAddresses": "This device · LAN addresses", "refresh": "Refresh", "connect": "Connect by IP", "noDevices": "No nearby devices yet. Open LocalChat on another device on the same network.",
-    "placeholder": "Message · Enter for a new line", "send": "Send", "tooLarge": "Message exceeds 32 KiB (UTF-8).", "saveFailed": "Could not save. Your draft is still here.",
+    "placeholder": "Message ({shortcut} to send)", "sendShortcutMac": "⌘ Enter", "sendShortcut": "Ctrl+Enter", "openChat": "Open chat", "send": "Send", "tooLarge": "Message exceeds 32 KiB (UTF-8).", "saveFailed": "Could not save. Your draft is still here.",
     "loadFailed": "Could not load local history. Retry without deleting your data.", "retry": "Retry", "older": "Load earlier messages",
     "queued": "Queued", "sending": "Sending", "delivered": "Delivered", "unconfirmed": "Unconfirmed", "failed": "Failed", "rejected": "Rejected",
     "receiptHint": "Delivered means saved on the other device, not read.", "offlineHint": "The device may be offline. Messages stay queued until it is discovered again.",
@@ -136,10 +136,14 @@
       },
       "saveWindowPlacement": "Save window position after quit",
       "saveWindowPlacementWindows": "Save window position after exit",
+      "alwaysOnTop": "Always on top",
+      "alwaysOnTopUnavailable": "Not supported on Wayland",
       "minimizeToTray": "Minimize to the System Tray/Menu Bar when closing",
       "launchAtStartup": "Autostart after login",
       "launchMinimized": "Autostart: Start hidden",
       "showInContextMenu": "Show LocalChat in context menu",
+      "softwareRendering": "Software rendering",
+      "softwareRenderingDescription": "Use if the window stays blank, glitches or closes on start. Takes effect after a restart.",
       "animations": "Animations"
     },
     "receive": {
@@ -242,15 +246,26 @@
     "verify": "Verify",
     "info": {
       "name": "Name",
-      "address": "Address",
       "version": "Version",
       "protocol": "Protocol v{version}"
+    },
+    "channels": {
+      "title": "Channels",
+      "you": "You",
+      "outgoing": "Outgoing",
+      "incoming": "Incoming",
+      "works": "Works",
+      "notTested": "Not tested",
+      "failed": "Failed",
+      "notSeen": "Not seen"
     },
     "logs": {
       "title": "Logs",
       "empty": "No logs available.",
-      "discovered": "Discovered via {protocol} ({host})",
-      "updated": "Updated via {protocol} ({host})"
+      "outbound": "Reached via {protocol} ({host})",
+      "outboundFailed": "Could not reach via {protocol} ({host}): {error}",
+      "inbound": "Reached us via {protocol} ({host})",
+      "multicastInbound": "Announcement heard ({host})"
     }
   },
   "verifyPage": {
@@ -446,6 +461,8 @@
     },
     "addressInput": {
       "title": "Enter address",
+      "hashtag": "Hashtag",
+      "ip": "IP Address",
       "recentlyUsed": "Recently used: "
     },
     "cancelSession": {
@@ -478,7 +495,8 @@
       "name": "Device name",
       "auto": "(auto)",
       "ip": "IP Address",
-      "port": "Port"
+      "port": "Port",
+      "invalidPort": "Enter a whole number between 1 and 65535."
     },
     "fileInfo": {
       "title": "File information",

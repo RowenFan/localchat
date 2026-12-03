@@ -8,7 +8,11 @@ import 'package:localsend_isolates/rust/api/model.dart' as wire;
 class ChatController {
   final ChatRepository repository;
   final Future<void> Function(String, wire.ChatReply) respond;
-  ChatController(this.repository, {required this.respond});
+
+  /// Called once per newly stored text (never for a repeated delivery), after
+  /// the sender got its receipt, e.g. to show a system notification.
+  final void Function(String peerFingerprint, String text)? onNewText;
+  ChatController(this.repository, {required this.respond, this.onNewText});
 
   Future<void> onRequest(HttpServerChatRequestEvent event) async {
     wire.ChatReply reply;
@@ -30,6 +34,15 @@ class ChatController {
       await respond(event.requestId, reply);
     } catch (_) {
       /* expired request */
+    }
+    if (reply is wire.ChatReply_Stored && !reply.field0.duplicate) {
+      if (event.operation case wire.ChatOperation_Deliver(:final field0)) {
+        try {
+          onNewText?.call(event.peerFingerprint, field0.text);
+        } catch (_) {
+          /* a notification problem must not affect delivery */
+        }
+      }
     }
   }
 

@@ -97,7 +97,12 @@ class _ChatComposerState extends State<ChatComposer> {
                           disabledBorder: InputBorder.none,
                           isDense: true,
                           contentPadding: EdgeInsets.fromLTRB(widget.onAttach == null ? 10 : 2, 12, 8, 12),
-                          hintText: t.chat.placeholder,
+                          hintText: t.chat.placeholder(
+                            shortcut: switch (Theme.of(context).platform) {
+                              TargetPlatform.macOS || TargetPlatform.iOS => t.chat.sendShortcutMac,
+                              _ => t.chat.sendShortcut,
+                            },
+                          ),
                           hintStyle: TextStyle(color: colors.onSurfaceVariant),
                         ),
                       ),

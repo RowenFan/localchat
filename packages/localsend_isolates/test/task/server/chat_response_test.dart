@@ -34,6 +34,23 @@ void main() {
       version: '2.2',
       fingerprint: receiver.certificateHash,
       verifyChecksums: true,
+      web: const WebParams(
+        mode: WebMode.disabled(),
+        i18N: WebI18n(
+          waiting: '',
+          enterPin: '',
+          invalidPin: '',
+          tooManyAttempts: '',
+          rejected: '',
+          uploadRejected: '',
+          busy: '',
+          files: '',
+          fileName: '',
+          size: '',
+          dropHint: '',
+        ),
+        pages: WebPages(),
+      ),
     );
     port = await server.port();
     events = StreamIterator(server.listen());

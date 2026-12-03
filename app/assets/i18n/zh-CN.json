@@ -17,7 +17,7 @@
     "empty": "选择附近设备，开始聊天。", "choose": "选择一个会话", "offline": "离线 · 上次地址",
     "online": "已在局域网发现", "unknownAddress": "暂无地址", "ownDevice": "我的设备", "allDevices": "全部设备",
     "localAddresses": "本机 · 局域网地址", "refresh": "刷新", "connect": "通过 IP 连接", "noDevices": "暂未发现附近设备。请在同一局域网的另一台设备上打开 LocalChat。",
-    "placeholder": "输入消息 · 回车换行", "send": "发送", "tooLarge": "消息超过 32 KiB（UTF-8）。", "saveFailed": "保存失败，草稿已保留。",
+    "placeholder": "输入消息（{shortcut}发送）", "sendShortcutMac": "⌘+回车", "sendShortcut": "Ctrl+回车", "openChat": "打开会话", "send": "发送", "tooLarge": "消息超过 32 KiB（UTF-8）。", "saveFailed": "保存失败，草稿已保留。",
     "loadFailed": "无法读取本地历史，请重试，不要删除数据。", "retry": "重试", "older": "加载更早消息",
     "queued": "待发送", "sending": "发送中", "delivered": "已送达", "unconfirmed": "未确认", "failed": "失败", "rejected": "已拒绝",
     "receiptHint": "已送达表示对方设备已保存，不代表已读。", "offlineHint": "对方可能已离线，消息会保留，重新发现设备后再发送。",
@@ -136,10 +136,14 @@
       },
       "saveWindowPlacement": "退出时保存窗口位置",
       "saveWindowPlacementWindows": "退出时保存窗口位置",
+      "alwaysOnTop": "窗口置顶",
+      "alwaysOnTopUnavailable": "Wayland 下不支持",
       "minimizeToTray": "关闭时最小化到系统托盘",
       "launchAtStartup": "登录系统后自动启动程序",
-      "launchMinimized": "启动时最小化到任务栏",
+      "launchMinimized": "自动启动时隐藏窗口",
       "showInContextMenu": "在“发送到...”文件菜单中显示 LocalChat",
+      "softwareRendering": "软件渲染",
+      "softwareRenderingDescription": "如果窗口一直空白、显示异常或启动时闪退，请启用此项。重启后生效。",
       "animations": "动画效果"
     },
     "receive": {
@@ -242,15 +246,26 @@
     "verify": "验证",
     "info": {
       "name": "名称",
-      "address": "地址",
       "version": "版本",
       "protocol": "协议 v{version}"
+    },
+    "channels": {
+      "title": "通道",
+      "you": "你",
+      "outgoing": "出站",
+      "incoming": "入站",
+      "works": "正常",
+      "notTested": "未测试",
+      "failed": "失败",
+      "notSeen": "未收到"
     },
     "logs": {
       "title": "日志",
       "empty": "没有可用的日志。",
-      "discovered": "通过 {protocol} 发现 ({host})",
-      "updated": "通过 {protocol} 更新 ({host})"
+      "outbound": "已通过 {protocol}（{host}）连接",
+      "outboundFailed": "无法通过 {protocol}（{host}）连接：{error}",
+      "inbound": "对方已通过 {protocol}（{host}）连接到本机",
+      "multicastInbound": "收到多播通告（{host}）"
     }
   },
   "verifyPage": {
@@ -445,6 +460,8 @@
     },
     "addressInput": {
       "title": "输入地址",
+      "hashtag": "标签",
+      "ip": "IP 地址",
       "recentlyUsed": "最近使用： "
     },
     "cancelSession": {
@@ -477,7 +494,8 @@
       "name": "名称",
       "auto": "(自动)",
       "ip": "IP 地址",
-      "port": "端口"
+      "port": "端口",
+      "invalidPort": "请输入 1 到 65535 之间的整数。"
     },
     "fileInfo": {
       "title": "文件信息",
@@ -580,7 +598,7 @@
     "original": "原文件",
     "preview": "预览",
     "select": "选择",
-    "emptyList": "清空列表",
+    "emptyList": "列表为空",
     "unSupportedAssetType": "不支持该文件格式",
     "unableToAccessAll": "无法访问设备上的所有文件",
     "viewingLimitedAssetsTip": "应用程序仅能查看您允许的文件和相册。",

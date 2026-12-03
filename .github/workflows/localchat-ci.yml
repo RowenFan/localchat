@@ -4,7 +4,8 @@ on:
   push:
     branches: [localchat]
   pull_request:
-    branches: [localchat]
+    # Also stacked pull requests onto other LocalChat branches.
+    branches: [localchat, 'localchat-*']
   workflow_dispatch:
 
 permissions:
